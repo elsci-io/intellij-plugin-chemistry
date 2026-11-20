@@ -19,7 +19,7 @@ dependencies {
     intellijPlatform {
         intellijIdea("2026.2.3")
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
-
+        bundledPlugin("com.intellij.modules.jcef")
         // Add necessary plugin dependencies for compilation here, example:
         // bundledPlugin("com.intellij.java")
     }

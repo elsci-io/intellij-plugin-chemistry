@@ -3,6 +3,7 @@ package io.elsci.intellijchemplugin.ui;
 import com.intellij.notification.Notification;
 import com.intellij.notification.NotificationType;
 import com.intellij.notification.Notifications;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.FileEditor;
 import com.intellij.openapi.fileEditor.FileEditorLocation;
 import com.intellij.openapi.fileEditor.FileEditorState;
@@ -11,6 +12,7 @@ import com.intellij.openapi.util.Key;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.ui.jcef.JBCefBrowser;
+import com.intellij.util.messages.MessageBusConnection;
 import io.elsci.intellijchemplugin.action.MoleculeFileListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,12 +32,18 @@ public class MoleculePreviewFileEditor implements FileEditor {
     private final VirtualFile file;
     private final JBCefBrowser browser;
     private final MoleculeFileListener listener;
+    private final MessageBusConnection connection;
 
     public MoleculePreviewFileEditor(VirtualFile file) {
         this.file = file;
         browser = new JBCefBrowser();
         listener = new MoleculeFileListener(this);
-        VirtualFileManager.getInstance().addVirtualFileListener(listener);
+        connection = ApplicationManager.getApplication()
+                .getMessageBus()
+                .connect();
+
+        connection.setDefaultHandler((_, _) -> {});
+        connection.subscribe(VirtualFileManager.VFS_CHANGES, listener);
         updatePreview();
     }
 
@@ -227,7 +235,7 @@ public class MoleculePreviewFileEditor implements FileEditor {
 
     @Override
     public void dispose() {
-        VirtualFileManager.getInstance().removeVirtualFileListener(listener);
+        connection.disconnect();
         browser.dispose();
     }
 
